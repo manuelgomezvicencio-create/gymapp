@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Rutina Gym Pro</title>
+
+
+ <!-- ✅ AGREGAR ESTAS LÍNEAS PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#667eea">
+    <meta name="description" content="Entrena inteligente, mide tu progreso">
+    
+    <!-- iOS PWA -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Gym Pro">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" href="icon-192.png">
+    <!-- FIN LÍNEAS PWA -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 2px solid #e0e0e0;
+            overflow-x: auto;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px 10px;
+            text-align: center;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .content {
+            padding: 20px;
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .muscle-group {
+            margin-bottom: 15px;
+        }
+
+        .muscle-title {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .muscle-title .arrow {
+            transition: transform 0.3s;
+        }
+
+        .muscle-title.collapsed .arrow {
+            transform: rotate(-90deg);
+        }
+
+        .exercises-list {
+            max-height: 500px;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .exercises-list.collapsed {
+            max-height: 0;
+        }
+
+        .exercise {
+            background: #f9f9f9;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid #667eea;
+        }
+        .exercise.selected {
+    background: #fff9e6;
+    border-left: 4px solid #ffd700;
+}
+
+        
+
+        .exercise.favorite {
+            background: #fff9e6;
+            border-left: 4px solid #ffd700;
+        }
+
+        .exercise:hover {
+            background: #efefef;
+            transform: translateX(5px);
+        }
+
+        .exercise-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .favorite-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .exercise-name {
+            font-size: 14px;
+            color: #333;
+        }
+
+        .add-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-btn:hover {
+            background: #5568d3;
+        }
+
+        .day-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .day-name {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 16px;
+        }
+
+        .save-day-btn {
+    background: #10b981;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.save-exercise-btn {
+    background: #10b981;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 11px;
+    cursor: pointer;
+    margin-left: 8px;
+    transition: all 0.3s;
+}
+
+.save-exercise-btn:hover {
+    background: #059669;
+    transform: scale(1.05);
+}
+
+.save-exercise-btn.saved {
+    background: #6b7280;
+    cursor: default;
+}
+
+        .clear-day-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+
+        .routine-exercise {
+            background: #f9f9f9;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #764ba2;
+        }
+
+        .routine-exercise-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .routine-exercise-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+            flex: 1;
+        }
+
+        .delete-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .series-input {
+            margin: 10px 0;
+        }
+
+        .series-input label {
+            font-size: 12px;
+            color: #666;
+            margin-right: 10px;
+        }
+
+        .series-input input {
+            width: 60px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .series-row {
+            background: white;
+            padding: 8px;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .series-label {
+            font-size: 11px;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .exercise-inputs {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-group {
+            flex: 1;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 3px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 6px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            max-width: 400px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #667eea;
+            font-size: 18px;
+        }
+
+        .day-option {
+            padding: 12px;
+            background: #f9f9f9;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid #667eea;
+        }
+
+        .day-option:hover {
+            background: #efefef;
+            transform: translateX(5px);
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .chart-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .chart-bars {
+            margin-top: 15px;
+        }
+
+        .bar-item {
+            margin-bottom: 15px;
+        }
+
+        .bar-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .bar-bg {
+            background: #f0f0f0;
+            height: 25px;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .rm-chart-container {
+    background: white;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 20px;
+    border: 2px solid #e0e0e0;
+    position: relative;
+    height: 400px;
+}
+
+.chart-canvas {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+.chart-point {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+}
+
+.point-red {
+    background: #ef4444;
+    border: 2px solid #dc2626;
+}
+
+.point-blue {
+    background: #3b82f6;
+    border: 2px solid #2563eb;
+}
+
+.point-label {
+    position: absolute;
+    font-size: 10px;
+    font-weight: bold;
+    color: #333;
+    background: white;
+    padding: 2px 5px;
+    border-radius: 3px;
+    border: 1px solid #ddd;
+    white-space: nowrap;
+    transform: translate(-50%, -120%);
+}
+
+.chart-axis-x, .chart-axis-y {
+    position: absolute;
+    background: #333;
+}
+
+.chart-axis-x {
+    bottom: 40px;
+    left: 50px;
+    right: 20px;
+    height: 2px;
+}
+
+.chart-axis-y {
+    left: 50px;
+    top: 20px;
+    bottom: 40px;
+    width: 2px;
+}
+
+.axis-label-x, .axis-label-y {
+    position: absolute;
+    font-size: 11px;
+    color: #666;
+}
+
+.routine-layout {
+    display: flex;
+    gap: 15px;
+}
+
+.days-sidebar {
+    min-width: 120px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.day-btn {
+    background: #f5f5f5;
+    border: 2px solid #e0e0e0;
+    padding: 12px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: #666;
+    transition: all 0.3s;
+    text-align: center;
+}
+
+.day-btn.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-color: #667eea;
+}
+
+.day-btn.has-exercises {
+    border-left: 4px solid #10b981;
+}
+
+.routine-display {
+    flex: 1;
+}
+
+.muscle-filter {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+.muscle-filter-btn {
+    background: #f5f5f5;
+    border: 2px solid #e0e0e0;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    color: #666;
+    transition: all 0.3s;
+}
+
+.muscle-filter-btn.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-color: #667eea;
+}
+
+.muscle-filter-btn:hover {
+    transform: translateY(-2px);
+}
+
+.legend {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+.muscle-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.muscle-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 15px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.muscle-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.muscle-btn.active {
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.6);
+}
+
+.exercise-history {
+    margin-top: 15px;
+}
+
+.exercise-card {
+    background: white;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.exercise-card-title {
+    font-weight: bold;
+    color: #667eea;
+    font-size: 15px;
+    margin-bottom: 10px;
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 8px;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.history-table th {
+    background: #f5f5f5;
+    padding: 8px;
+    text-align: center;
+    font-size: 12px;
+    color: #666;
+    border: 1px solid #e0e0e0;
+}
+
+.history-table td {
+    padding: 8px;
+    text-align: center;
+    font-size: 13px;
+    border: 1px solid #e0e0e0;
+}
+
+.rm-rank-1 {
+    background: #ff4444 !important;
+    color: white;
+    font-weight: bold;
+}
+
+.rm-rank-2 {
+    background: #ff6666 !important;
+    color: white;
+    font-weight: bold;
+}
+
+.rm-rank-3 {
+    background: #ff8888 !important;
+    color: white;
+}
+
+.rm-rank-4 {
+    background: #ffaaaa !important;
+}
+
+.rm-rank-5 {
+    background: #ffcccc !important;
+}
+
+.delete-row-btn {
+    background: #ff4757;
+    color: white;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.delete-row-btn:hover {
+    background: #ff3838;
+    transform: scale(1.05);
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+}
+
+.legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+
+
+
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 12px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            padding-left: 10px;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .saved-indicator {
+            background: #10b981;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 11px;
+            display: inline-block;
+        }
+        /* Estilos del Cronómetro */
+.timer-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+}
+
+.timer-display {
+    font-size: 72px;
+    font-weight: bold;
+    color: #667eea;
+    margin-bottom: 30px;
+    font-family: 'Courier New', monospace;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+}
+
+.timer-controls {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.timer-btn {
+    padding: 15px 30px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+.timer-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+}
+
+.timer-btn:active {
+    transform: translateY(0);
+}
+
+.timer-btn.start {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+}
+
+.timer-btn.pause {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+}
+
+.timer-btn.reset {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+}
+
+.preset-times {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+    max-width: 400px;
+    margin-bottom: 20px;
+}
+
+.preset-btn {
+    padding: 12px;
+    background: #f5f5f5;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+    font-size: 14px;
+}
+
+.preset-btn:hover {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border-color: #667eea;
+    transform: scale(1.05);
+}
+
+
+
+
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💪 Mi Rutina Gym Pro</h1>
+            <p>Entrena inteligente, mide tu progreso</p>
+        </div>
+
+        <div class="tabs">
+    <button class="tab active" onclick="showSection('timer')">⏱️ Timer</button>
+    <button class="tab" onclick="showSection('exercises')">Ejercicios</button>
+    <button class="tab" onclick="showSection('routine')">Mi Rutina</button>
+    <button class="tab" onclick="showSection('performance')">Rendimiento</button>
+</div>
+
+<!-- Sección de Cronómetro -->
+<div id="timer" class="section active">
+    <div class="timer-container">
+        <div class="timer-display" id="timerDisplay">00:00</div>
+        
+        <div class="preset-times">
+            <button class="preset-btn" onclick="setTimer(30)">30 seg</button>
+            <button class="preset-btn" onclick="setTimer(60)">1 min</button>
+            <button class="preset-btn" onclick="setTimer(90)">1:30 min</button>
+            <button class="preset-btn" onclick="setTimer(120)">2 min</button>
+            <button class="preset-btn" onclick="setTimer(180)">3 min</button>
+            <button class="preset-btn" onclick="setTimer(300)">5 min</button>
+        </div>
+        
+        <div class="timer-controls">
+            <button class="timer-btn start" onclick="startTimer()" id="startBtn">▶️ Iniciar</button>
+            <button class="timer-btn pause" onclick="pauseTimer()" id="pauseBtn">⏸️ Pausar</button>
+            <button class="timer-btn reset" onclick="resetTimer()">🔄 Reiniciar</button>
+        </div>
+    </div>
+</div>
+
+        <div class="content">
+            <!-- Sección de Ejercicios -->
+            <div id="exercises" class="section active">
+                <div class="muscle-group">
+    <div class="muscle-title collapsed" onclick="toggleMuscle('hombro')">
+        🔥 HOMBRO <span class="arrow">▼</span>
+    </div>
+    <div id="hombro-exercises" class="exercises-list collapsed">
+        <!-- Los ejercicios se cargarán aquí -->
+    </div>
+</div>
+
+<div class="muscle-group">
+    <div class="muscle-title collapsed" onclick="toggleMuscle('triceps')">
+        💪 TRÍCEPS <span class="arrow">▼</span>
+    </div>
+    <div id="triceps-exercises" class="exercises-list collapsed">
+        <!-- Los ejercicios se cargarán aquí -->
+    </div>
+</div>
+
+<div class="muscle-group">
+    <div class="muscle-title collapsed" onclick="toggleMuscle('pecho')">
+        🦅 PECHO <span class="arrow">▼</span>
+    </div>
+    <div id="pecho-exercises" class="exercises-list collapsed">
+        <!-- Los ejercicios se cargarán aquí -->
+</div>
+</div>
+
+<div class="muscle-group">
+    <div class="muscle-title collapsed" onclick="toggleMuscle('espalda')">
+        🦾 ESPALDA <span class="arrow">▼</span>
+    </div>
+    <div id="espalda-exercises" class="exercises-list collapsed">
+        <!-- Los ejercicios se cargarán aquí -->
+    </div>
+</div>
+
+<div class="muscle-group">
+    <div class="muscle-title collapsed" onclick="toggleMuscle('biceps')">
+        💪 BÍCEPS <span class="arrow">▼</span>
+    </div>
+    <div id="biceps-exercises" class="exercises-list collapsed">
+        <!-- Los ejercicios se cargarán aquí -->
+    </div>
+</div>
+
+<div class="muscle-group">
+    <div class="muscle-title collapsed" onclick="toggleMuscle('antebrazo')">
+        🤜 ANTEBRAZO <span class="arrow">▼</span>
+    </div>
+    <div id="antebrazo-exercises" class="exercises-list collapsed">
+        <!-- Los ejercicios se cargarán aquí -->
+    </div>
+</div>
+
+<div class="muscle-group">
+    <div class="muscle-title collapsed" onclick="toggleMuscle('pierna')">
+        🦵 PIERNA <span class="arrow">▼</span>
+    </div>
+    <div id="pierna-exercises" class="exercises-list collapsed">
+        <!-- Los ejercicios se cargarán aquí -->
+    </div>
+</div>
+
+
+ <div class="muscle-group">
+    <div class="muscle-title collapsed" onclick="toggleMuscle('abdomen')">
+        🦾 abdomen <span class="arrow">▼</span>
+    </div>
+    <div id="abdomen-exercises" class="exercises-list collapsed">
+        <!-- Los ejercicios se cargarán aquí -->
+    </div>
+</div>
+
+</div>
+            </div>
+
+            <!-- Sección de Rutina -->
+            <div id="routine" class="section">
+                <div class="routine-layout">
+                    <div class="days-sidebar" id="daysSidebar"></div>
+                    <div class="routine-display" id="routine-content"></div>
+                </div>
+            </div>
+
+            
+            <!-- Sección de Rendimiento -->
+<!-- Sección de Rendimiento -->
+<div id="performance" class="section">
+    
+
+    <div class="chart-container">
+        <div class="chart-title">📊 Historial de Ejercicios</div>
+        <div class="muscle-selector">
+    <button class="muscle-btn" onclick="filterByMuscle('hombro')">🔥 Hombro</button>
+    <button class="muscle-btn" onclick="filterByMuscle('pecho')">🦅 Pecho</button>
+    <button class="muscle-btn" onclick="filterByMuscle('triceps')">💪 Tríceps</button>
+    <button class="muscle-btn" onclick="filterByMuscle('espalda')">🦾 Espalda</button>
+    <button class="muscle-btn" onclick="filterByMuscle('biceps')">💪 Bíceps</button>
+    <button class="muscle-btn" onclick="filterByMuscle('antebrazo')">🤜 Antebrazo</button>
+    <button class="muscle-btn" onclick="filterByMuscle('pierna')">🦵 Pierna</button>
+    <button class="muscle-btn" onclick="filterByMuscle('abdomen')">🦵 abdomen</button>
+</div>
+        <div class="exercise-history" id="exerciseHistory"></div>
+    </div>
+</div>
+
+              
+
+                
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para seleccionar día -->
+    <div id="dayModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Selecciona el día</div>
+            <div id="dayOptions"></div>
+        </div>
+    </div>
+
+    <script>
+        
+
+            
+
+
+        const exercises = {
+            pecho: {
+                'Pectoral Medio': [
+                    'Press de banca plano con barra',
+                    'Aperturas con mancuernas en plano'
+                ],
+                'Pectoral Superior': [
+                    'Press inclinado con barra',
+                    'Aperturas en banco inclinado'
+                ],
+                'Pectoral Inferior': [
+                    'Press declinado con barra',
+                    'Fondos en paralelas'
+                ]
+            },
+            triceps: {
+                'Cabeza Larga': [
+                    'Extensiones sobre la cabeza con polea',
+                    'Press francés con barra Z'
+                ],
+                'Cabeza Lateral': [
+                    'Extensiones en polea con cuerda',
+                    'Fondos en banco'
+                ],
+                'Cabeza Medial': [
+                    'Press cerrado en banca',
+                    'Patada de tríceps con mancuerna'
+                ]
+            },
+            hombro: {
+                'Deltoides Lateral': [
+                    'Elevaciones laterales con mancuernas',
+                    'Press Arnold'
+                ],
+                'Deltoides Anterior': [
+                    'Press militar con barra',
+                    'Elevaciones frontales con mancuerna'
+                ],
+                'Deltoides Posterior': [
+                    'Pájaros con mancuernas (inclinado)',
+                    'Face pulls en polea'
+                ]
+            },
+            espalda: {
+                'Dorsales': [
+                    'Dominadas o jalones al pecho',
+                    'Remo con barra'
+                ],
+                'Trapecio Superior': [
+                    'Encogimientos con barra',
+                    'Encogimientos con mancuernas'
+                ],
+                'Redondo Mayor y Romboides': [
+                    'Jalón con agarre cerrado',
+                    'Remo en máquina'
+                ],
+                'Trapecio Medio': [
+                    'Remo con mancuerna a un brazo',
+                    'Remo en polea baja'
+                ],
+                'Zona Lumbar': [
+                    'Peso muerto',
+                    'Hiperextensiones en banco romano'
+                ]
+            },
+            biceps: {
+                'Bíceps Cabeza Larga': [
+                    'Curl con barra Z',
+                    'Curl martillo con mancuernas'
+                ],
+                'Bíceps Cabeza Corta': [
+                    'Curl predicador',
+                    'Curl concentrado'
+                ],
+                'Braquial': [
+                    'Curl martillo',
+                    'Curl inverso con barra'
+                ]
+            },
+            antebrazo: {
+                'Flexores': [
+                    'Curl de muñeca con barra',
+                    'Farmer\'s walk con mancuernas'
+                ],
+                'Extensores': [
+                    'Curl de muñeca inverso',
+                    'Extensión de muñeca con barra'
+                ]
+            },
+            abdomen: {
+                'Abdomen Superior': [
+                    'Crunch abdominal',
+                    'Crunch en polea alta'
+                ],
+                'Abdomen Inferior': [
+                    'Elevación de piernas colgado',
+                    'Elevación de rodillas en paralelas'
+                ],
+                'Oblicuos': [
+                    'Giros rusos con disco',
+                    'Crunch lateral con mancuerna'
+                ]
+            },
+            pierna: {
+                'Cuádriceps': [
+                    'Sentadilla con barra',
+                    'Prensa de pierna'
+                ],
+                'Femoral': [
+                    'Curl femoral acostado',
+                    'Peso muerto rumano'
+                ],
+                'Glúteos': [
+                    'Hip thrust con barra',
+                    'Patada de glúteo en polea'
+                ],
+                'Aductores': [
+                    'Aducción en máquina',
+                    'Sentadilla sumo'
+                ],
+                'Abductores': [
+                    'Abducción en máquina',
+                    'Patada lateral en polea'
+                ]
+            }
+        };
+        const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+        
+        let favorites = {};
+        let routine = {};
+        let savedWorkouts = {};
+        let selectedExercise = null;
+        let selectedDay = null;
+        let selectedMuscleFilter = null;
+        let navigationContext = null; // Para guardar de dónde venimos
+        // Variables del cronómetro
+        let timerInterval = null;
+        let timerSeconds = 0;
+        let timerRunning = false;
+
+        // Inicializar datos
+        days.forEach(day => {
+            routine[day] = [];
+        });
+
+        function loadData() {
+            const savedFavorites = localStorage.getItem('gymFavorites');
+            const savedRoutine = localStorage.getItem('gymRoutine');
+            const savedHistory = localStorage.getItem('gymWorkouts');
+            const savedExercises = localStorage.getItem('gymExercises');
+            
+            if (savedFavorites) favorites = JSON.parse(savedFavorites);
+            if (savedRoutine) routine = JSON.parse(savedRoutine);
+            if (savedHistory) savedWorkouts = JSON.parse(savedHistory);
+            if (savedExercises) {
+                const customExercises = JSON.parse(savedExercises);
+                // Fusionar ejercicios guardados con los predeterminados
+                Object.keys(customExercises).forEach(muscle => {
+                    if (exercises[muscle]) {
+                        Object.keys(customExercises[muscle]).forEach(part => {
+                            if (exercises[muscle][part]) {
+                                exercises[muscle][part] = [...new Set([...exercises[muscle][part], ...customExercises[muscle][part]])];
+                            }
+                        });
+                    }
+                });
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('gymFavorites', JSON.stringify(favorites));
+            localStorage.setItem('gymRoutine', JSON.stringify(routine));
+            localStorage.setItem('gymWorkouts', JSON.stringify(savedWorkouts));
+            localStorage.setItem('gymExercises', JSON.stringify(exercises));
+        }
+
+        function renderExercises() {
+            Object.keys(exercises).forEach(muscle => {
+                const container = document.getElementById(`${muscle}-exercises`);
+                container.innerHTML = '';
+
+                const muscleParts = exercises[muscle];
+                
+                // Renderizar cada parte del músculo
+                Object.keys(muscleParts).forEach(partName => {
+                    // Crear título de la parte del músculo
+                    const partDiv = document.createElement('div');
+                    partDiv.className = 'muscle-part';
+                    partDiv.style.marginBottom = '15px';
+                    
+                    const partTitle = document.createElement('div');
+                    partTitle.className = 'muscle-part-title';
+                    partTitle.style.cssText = 'background: #f0f0f0; padding: 10px; border-radius: 8px; font-weight: bold; color: #667eea; cursor: pointer; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;';
+                    partTitle.innerHTML = `${partName} <span class="part-arrow">▼</span>`;
+                    
+                    const exercisesList = document.createElement('div');
+                    exercisesList.className = 'part-exercises-list';
+                    exercisesList.style.display = 'none';
+                    
+                    // Toggle para mostrar/ocultar ejercicios
+                    partTitle.onclick = () => {
+                        const isHidden = exercisesList.style.display === 'none';
+                        exercisesList.style.display = isHidden ? 'block' : 'none';
+                        partTitle.querySelector('.part-arrow').textContent = isHidden ? '▲' : '▼';
+                    };
+                    
+                    // Renderizar ejercicios de esta parte
+                    muscleParts[partName].forEach(ex => {
+                        const key = `${muscle}-${partName}-${ex}`;
+                        const isFav = favorites[key] || false;
+                        
+                        const exDiv = document.createElement('div');
+exDiv.className = `exercise ${isFav ? 'favorite' : ''}`;
+exDiv.onclick = (e) => {
+    if (!e.target.classList.contains('favorite-btn') && 
+        !e.target.classList.contains('add-btn') && 
+        !e.target.classList.contains('delete-btn')) {
+        exDiv.classList.toggle('selected');
+    }
+};
+                        exDiv.innerHTML = `
+                            <div class="exercise-left">
+                                <button class="favorite-btn" onclick="toggleFavorite('${muscle}', '${partName}', '${ex.replace(/'/g, "\\'")}', event)">
+                                    ${isFav ? '⭐' : '☆'}
+                                </button>
+                                <span class="exercise-name">${ex}</span>
+                            </div>
+                            <div style="display: flex; gap: 5px;">
+                                <button class="add-btn" onclick="selectExercise('${ex.replace(/'/g, "\\'")}', '${muscle}', '${partName}', event)">+ Agregar</button>
+                                <button class="delete-btn" onclick="deleteExerciseFromList('${muscle}', '${partName}', '${ex.replace(/'/g, "\\'")}', event)" style="background: #ff4757; color: white; border: none; padding: 6px 12px; border-radius: 5px; font-size: 12px; cursor: pointer;">🗑️</button>
+                            </div>
+                        `;
+                        exercisesList.appendChild(exDiv);
+                    });
+                    
+                    // Botón para agregar ejercicio personalizado
+                    const addCustomBtn = document.createElement('button');
+                    addCustomBtn.style.cssText = 'width: 100%; padding: 10px; background: #10b981; color: white; border: none; border-radius: 8px; margin-top: 8px; cursor: pointer; font-weight: bold;';
+                    addCustomBtn.textContent = '+ Agregar Ejercicio Personalizado';
+                    addCustomBtn.onclick = () => addCustomExercise(muscle, partName);
+                    exercisesList.appendChild(addCustomBtn);
+                    
+                    partDiv.appendChild(partTitle);
+                    partDiv.appendChild(exercisesList);
+                    container.appendChild(partDiv);
+                });
+            });
+        }
+
+        function toggleFavorite(muscle, partName, exercise, event) {
+            event.stopPropagation();
+            const key = `${muscle}-${partName}-${exercise}`;
+            favorites[key] = !favorites[key];
+            saveData();
+            renderExercises();
+        }
+
+        function toggleMuscle(muscle) {
+            const list = document.getElementById(`${muscle}-exercises`);
+            const title = event.currentTarget;
+            
+            list.classList.toggle('collapsed');
+            title.classList.toggle('collapsed');
+        }
+
+        function selectExercise(name, muscle, partName, event) {
+            event.stopPropagation();
+            selectedExercise = { name, muscle, partName };
+            showDayModal();
+        }
+
+        function addCustomExercise(muscle, partName) {
+            const exerciseName = prompt('Escribe el nombre del ejercicio:');
+            if (exerciseName && exerciseName.trim() !== '') {
+                exercises[muscle][partName].push(exerciseName.trim());
+                saveData();
+                renderExercises();
+                alert(`✅ Ejercicio "${exerciseName}" agregado a ${partName}`);
+            }
+        }
+
+        function deleteExerciseFromList(muscle, partName, exerciseName, event) {
+            event.stopPropagation();
+            
+            if (!confirm(`¿Seguro que quieres eliminar "${exerciseName}" de la lista?`)) {
+                return;
+            }
+            
+            // Eliminar el ejercicio del array
+            const index = exercises[muscle][partName].indexOf(exerciseName);
+            if (index > -1) {
+                exercises[muscle][partName].splice(index, 1);
+            }
+            
+            // También eliminar de favoritos si existe
+            const favKey = `${muscle}-${partName}-${exerciseName}`;
+            if (favorites[favKey]) {
+                delete favorites[favKey];
+            }
+            
+            saveData();
+            renderExercises();
+            alert(`✅ Ejercicio "${exerciseName}" eliminado correctamente`);
+        }
+
+        function showDayModal() {
+            const modal = document.getElementById('dayModal');
+            const dayOptions = document.getElementById('dayOptions');
+            
+            dayOptions.innerHTML = '';
+            days.forEach(day => {
+                const option = document.createElement('div');
+                option.className = 'day-option';
+                option.textContent = day;
+                option.onclick = () => addExerciseToDay(day);
+                dayOptions.appendChild(option);
+            });
+
+            modal.classList.add('active');
+        }
+
+        function closeDayModal() {
+            document.getElementById('dayModal').classList.remove('active');
+        }
+
+        function addExerciseToDay(day) {
+            if (selectedExercise) {
+                routine[day].push({
+                    ...selectedExercise,
+                    series: 1,
+                    sets: [
+                        { weight: '', reps: '' }
+                    ],
+                    id: Date.now()
+                });
+                saveData();
+                closeDayModal();
+                showSection('routine');
+                
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab')[1].classList.add('active');
+            }
+        }
+
+        function updateSeries(day, id, newSeries) {
+            const exercise = routine[day].find(ex => ex.id === id);
+            if (exercise) {
+                const oldSeries = exercise.series;
+                exercise.series = parseInt(newSeries);
+                
+                if (newSeries > oldSeries) {
+                    for (let i = oldSeries; i < newSeries; i++) {
+                        exercise.sets.push({ weight: '', reps: '' });
+                    }
+                } else if (newSeries < oldSeries) {
+                    exercise.sets = exercise.sets.slice(0, newSeries);
+                }
+                
+                saveData();
+                renderRoutine();
+            }
+        }
+
+        function updateSet(day, id, setIndex, field, value) {
+            const exercise = routine[day].find(ex => ex.id === id);
+            if (exercise && exercise.sets[setIndex]) {
+                exercise.sets[setIndex][field] = value;
+                saveData();
+            }
+        }
+
+    function renderRoutine() {
+    const sidebar = document.getElementById('daysSidebar');
+    const content = document.getElementById('routine-content');
+    
+    // Renderizar botones de días
+    sidebar.innerHTML = '';
+    let hasExercises = false;
+    
+    days.forEach(day => {
+        if (routine[day].length > 0) {
+            hasExercises = true;
+            const dayBtn = document.createElement('button');
+            dayBtn.className = 'day-btn has-exercises';
+            dayBtn.textContent = day;
+            
+            if (selectedDay === day) {
+                dayBtn.classList.add('active');
+            }
+            
+            dayBtn.onclick = () => {
+                selectedDay = day;
+                selectedMuscleFilter = null; // Reset muscle filter
+                renderRoutine();
+            };
+            
+            sidebar.appendChild(dayBtn);
+        }
+    });
+    
+    if (!hasExercises) {
+        content.innerHTML = `
+            <div class="empty-state">
+                <p>📋 No tienes ejercicios en tu rutina</p>
+                <p>Ve a "Ejercicios" y agrega algunos</p>
+            </div>
+        `;
+        sidebar.innerHTML = '';
+        return;
+    }
+    
+    // Si no hay día seleccionado, seleccionar el primero con ejercicios
+    if (!selectedDay || routine[selectedDay].length === 0) {
+        selectedDay = days.find(day => routine[day].length > 0);
+        selectedMuscleFilter = null;
+        renderRoutine();
+        return;
+    }
+    
+    // Obtener músculos únicos del día seleccionado
+    const musclesInDay = [...new Set(routine[selectedDay].map(ex => ex.muscle))];
+    
+    // Renderizar filtros de músculos
+    content.innerHTML = '';
+    
+    const muscleIcons = {
+        'hombro': '🔥',
+        'triceps': '💪',
+        'pecho': '🦅',
+        'espalda': '🦾',
+        'biceps': '💪',
+        'antebrazo': '🤜',
+        'pierna': '🦵',
+        'abdomen': '🦵'
+    };
+    
+    const muscleNames = {
+        'hombro': 'HOMBRO',
+        'triceps': 'TRÍCEPS',
+        'pecho': 'PECHO',
+        'espalda': 'ESPALDA',
+        'biceps': 'BÍCEPS',
+        'antebrazo': 'ANTEBRAZO',
+        'pierna': 'PIERNA',
+        'abdomen': 'ABDOMEN'
+    };
+    
+    if (musclesInDay.length > 0) {
+        const filterDiv = document.createElement('div');
+        filterDiv.className = 'muscle-filter';
+        
+        musclesInDay.forEach(muscle => {
+            const muscleBtn = document.createElement('button');
+            muscleBtn.className = 'muscle-filter-btn';
+            if (selectedMuscleFilter === muscle) {
+                muscleBtn.classList.add('active');
+            }
+            muscleBtn.textContent = `${muscleIcons[muscle]} ${muscleNames[muscle]}`;
+            muscleBtn.onclick = () => {
+                selectedMuscleFilter = muscle;
+                renderRoutine();
+            };
+            filterDiv.appendChild(muscleBtn);
+        });
+        
+        content.appendChild(filterDiv);
+    }
+    
+    // Filtrar ejercicios según el músculo seleccionado
+    const exercisesToShow = selectedMuscleFilter 
+        ? routine[selectedDay].filter(ex => ex.muscle === selectedMuscleFilter)
+        : routine[selectedDay];
+    
+    if (exercisesToShow.length === 0 && selectedMuscleFilter) {
+        const emptyDiv = document.createElement('div');
+        emptyDiv.className = 'empty-state';
+        emptyDiv.innerHTML = '<p>No hay ejercicios de este músculo en este día</p>';
+        content.appendChild(emptyDiv);
+        return;
+    }
+    
+    // Renderizar ejercicios
+    const dayCard = document.createElement('div');
+    dayCard.className = 'day-card';
+    
+    const isSaved = savedWorkouts[selectedDay] && savedWorkouts[selectedDay].date === new Date().toDateString();
+    
+    dayCard.innerHTML = `
+    <div class="day-header">
+        <div>
+            <div class="day-name">${selectedDay}${selectedMuscleFilter ? ` - ${muscleNames[selectedMuscleFilter]}` : ''}</div>
+        </div>
+        <div>
+            <button class="clear-day-btn" onclick="clearDayData('${selectedDay}')">🗑️ Borrar Día</button>
+        </div>
+    </div>
+`;
+
+    exercisesToShow.forEach(ex => {
+        const exDiv = document.createElement('div');
+        exDiv.className = 'routine-exercise';
+        
+        let setsHTML = '';
+        for (let i = 0; i < ex.series; i++) {
+            setsHTML += `
+                <div class="series-row">
+                    <span class="series-label">Serie ${i + 1}</span>
+                    <div class="exercise-inputs">
+                        <div class="input-group">
+                            <label>Peso (kg)</label>
+                            <input type="number" value="${ex.sets[i].weight}" 
+                                   onchange="updateSet('${selectedDay}', ${ex.id}, ${i}, 'weight', this.value)"
+                                   placeholder="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Repeticiones</label>
+                            <input type="number" value="${ex.sets[i].reps}"
+                                   onchange="updateSet('${selectedDay}', ${ex.id}, ${i}, 'reps', this.value)"
+                                   placeholder="0">
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+       
+
+exDiv.innerHTML = `
+    <div class="routine-exercise-header">
+        <span class="routine-exercise-name" style="cursor: pointer; text-decoration: underline;" onclick="goToExercisePerformance('${ex.muscle}', '${ex.name.replace(/'/g, "\\'")}', '${selectedDay}')">📊 ${ex.name}</span>
+        <div>
+            <button class="save-exercise-btn" 
+                    onclick="saveExercise('${selectedDay}', ${ex.id})">
+                💾 Guardar
+            </button>
+            <button class="delete-btn" onclick="deleteExercise('${selectedDay}', ${ex.id})">✕</button>
+        </div>
+    </div>
+    <div class="series-input">
+        <label>Número de series:</label>
+        <input type="number" value="${ex.series}" min="1" max="10"
+               onchange="updateSeries('${selectedDay}', ${ex.id}, this.value)">
+    </div>
+    ${setsHTML}
+`;
+        dayCard.appendChild(exDiv);
+    });
+
+    content.appendChild(dayCard);
+}
+
+        function deleteExercise(day, id) {
+            routine[day] = routine[day].filter(ex => ex.id !== id);
+            saveData();
+            renderRoutine();
+        }
+
+        function saveWorkout(day) {
+            const workoutData = {
+                date: new Date().toDateString(),
+                exercises: JSON.parse(JSON.stringify(routine[day]))
+            };
+            
+            if (!savedWorkouts[day]) {
+                savedWorkouts[day] = { history: [] };
+            }
+            
+            savedWorkouts[day].date = workoutData.date;
+            savedWorkouts[day].history = savedWorkouts[day].history || [];
+            savedWorkouts[day].history.push(workoutData);
+            
+            saveData();
+            renderRoutine();
+            alert(`✅ Entrenamiento de ${day} guardado correctamente`);
+        }
+
+    function saveExercise(day, exerciseId) {
+    const exercise = routine[day].find(ex => ex.id === exerciseId);
+    
+    if (!exercise) return;
+    
+    const hasData = exercise.sets.some(set => set.weight && set.reps);
+    
+    if (!hasData) {
+        alert('⚠️ Debes completar al menos una serie con peso y repeticiones');
+        return;
+    }
+    
+    const exerciseData = {
+        date: Date.now(),  // ✅ CAMBIA A ESTO
+        exercise: JSON.parse(JSON.stringify(exercise))
+    };
+    
+    if (!savedWorkouts[day]) {
+        savedWorkouts[day] = { history: [] };
+    }
+    
+    savedWorkouts[day].date = exerciseData.date;
+    savedWorkouts[day].history = savedWorkouts[day].history || [];
+    savedWorkouts[day].history.push({
+        date: exerciseData.date,
+        exercises: [exerciseData.exercise]
+    });
+    
+    saveData();
+    renderRoutine();
+    alert(`✅ Ejercicio "${exercise.name}" guardado correctamente`);
+}
+
+        function clearDayData(day) {
+            if (confirm(`¿Seguro que quieres borrar los datos de ${day}?`)) {
+                routine[day].forEach(ex => {
+                    ex.sets = ex.sets.map(() => ({ weight: '', reps: '' }));
+                });
+                saveData();
+                renderRoutine();
+            }
+        }
+
+        let selectedMuscle = null;
+        let exerciseFilters = {};
+
+function renderPerformance() {
+    let totalWorkouts = 0;
+    let totalWeight = 0;
+
+    Object.keys(savedWorkouts).forEach(day => {
+        if (savedWorkouts[day].history) {
+            totalWorkouts += savedWorkouts[day].history.length;
+            
+            savedWorkouts[day].history.forEach(workout => {
+                workout.exercises.forEach(ex => {
+                    ex.sets.forEach(set => {
+                        const weight = parseFloat(set.weight) || 0;
+                        totalWeight += weight;
+                    });
+                });
+            });
+        }
+    });
+
+    document.getElementById('totalWorkouts').textContent = totalWorkouts;
+    document.getElementById('totalWeight').textContent = Math.round(totalWeight);
+
+    // Si hay un músculo seleccionado, mostrar su historial
+    if (selectedMuscle) {
+        renderExerciseHistory(selectedMuscle);
+    } else {
+        document.getElementById('exerciseHistory').innerHTML = '<div class="empty-state"><p>Selecciona un grupo muscular para ver el historial</p></div>';
+    }
+}
+
+function filterByMuscle(muscle) {
+    selectedMuscle = muscle;
+    
+    // Actualizar botones activos
+    document.querySelectorAll('.muscle-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    renderExerciseHistory(muscle);
+}
+
+function renderExerciseHistory(muscle) {
+    const historyContainer = document.getElementById('exerciseHistory');
+    historyContainer.innerHTML = '';
+    
+    // Recopilar todos los datos de ejercicios del músculo seleccionado
+    let exerciseData = {};
+    
+    Object.keys(savedWorkouts).forEach(day => {
+        if (savedWorkouts[day].history) {
+            savedWorkouts[day].history.forEach(workout => {
+                workout.exercises.forEach(ex => {
+                    if (ex.muscle === muscle) {
+                        if (!exerciseData[ex.name]) {
+                            exerciseData[ex.name] = [];
+                        }
+                        
+                        ex.sets.forEach(set => {
+    const weight = parseFloat(set.weight) || 0;
+    const reps = parseFloat(set.reps) || 0;
+    
+    if (weight > 0 && reps > 0) {
+        const rm = weight * (1 + 0.0333 * reps);
+        exerciseData[ex.name].push({
+            weight: weight,
+            reps: reps,
+            rm: rm,
+            date: workout.date,
+            timestamp: workout.date  // ✅ CAMBIA A ESTO (ya es número)
+        });
+    }
+});
+                    }
+                });
+            });
+        }
+    });
+    
+    // Si no hay datos
+    if (Object.keys(exerciseData).length === 0) {
+        historyContainer.innerHTML = '<div class="empty-state"><p>No hay datos guardados para este grupo muscular</p></div>';
+        return;
+    }
+    
+    // Renderizar cada ejercicio
+    // Renderizar cada ejercicio
+// Renderizar cada ejercicio
+Object.keys(exerciseData).forEach(exerciseName => {
+    const sets = exerciseData[exerciseName];
+    
+    // Ordenar por fecha (más reciente primero) y luego por RM descendente
+    // Ordenar SOLO por timestamp (más reciente primero)
+    sets.sort((a, b) => b.timestamp - a.timestamp);
+        
+        const exerciseCard = document.createElement('div');
+        exerciseCard.className = 'exercise-card';
+        
+        let tableHTML = `
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <div class="exercise-card-title" style="margin: 0; cursor: pointer;" onclick="goToExerciseRoutine('${muscle}', '${exerciseName.replace(/'/g, "\\'")}')">🔙 ${exerciseName}</div>
+        <div style="display: flex; gap: 5px;">
+            <button onclick="filterExerciseData('${exerciseName.replace(/'/g, "\\'")}', 5)" style="padding: 4px 8px; font-size: 10px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer;">5</button>
+            <button onclick="filterExerciseData('${exerciseName.replace(/'/g, "\\'")}', 10)" style="padding: 4px 8px; font-size: 10px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer;">10</button>
+            <button onclick="filterExerciseData('${exerciseName.replace(/'/g, "\\'")}', 20)" style="padding: 4px 8px; font-size: 10px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer;">20</button>
+            <button onclick="filterExerciseData('${exerciseName.replace(/'/g, "\\'")}', 30)" style="padding: 4px 8px; font-size: 10px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer;">30</button>
+        </div>
+    </div>
+    <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Peso (kg)</th>
+                        <th>Repeticiones</th>
+                        <th>RM</th>
+                         <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        // Aplicar filtro si existe
+const limit = exerciseFilters[exerciseName] || 30; // Por defecto 30
+const filteredSets = sets.slice(0, limit);
+
+filteredSets.forEach((set, index) => {
+    
+    tableHTML += `
+        <tr>
+                    <td>${set.weight.toFixed(1)}</td>
+                    <td>${set.reps}</td>
+                    <td >${set.rm.toFixed(2)}</td>
+                    <td><button class="delete-row-btn" onclick="deleteHistoryRow('${muscle}', '${exerciseName.replace(/'/g, "\\'")}', ${index})">🗑️</button></td>
+                </tr>
+            `;
+        });
+        
+        
+        
+        tableHTML += `
+                </tbody>
+            </table>
+        `;
+        
+        exerciseCard.innerHTML = tableHTML;
+        historyContainer.appendChild(exerciseCard);
+    });
+}
+
+        function showSection(section) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    
+    document.getElementById(section).classList.add('active');
+    
+    // Activar la pestaña correspondiente
+    const tabs = document.querySelectorAll('.tab');
+    if (section === 'timer') tabs[0].classList.add('active');
+    if (section === 'exercises') tabs[1].classList.add('active');
+    if (section === 'routine') tabs[2].classList.add('active');
+    if (section === 'performance') tabs[3].classList.add('active');
+
+    if (section === 'routine') {
+        renderRoutine();
+    } else if (section === 'performance') {
+        renderPerformance();
+    }
+}
+        document.getElementById('dayModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDayModal();
+            }
+        });
+
+function filterExerciseData(exerciseName, limit) {
+    exerciseFilters[exerciseName] = limit;
+    renderExerciseHistory(selectedMuscle);
+}
+        function deleteHistoryRow(muscle, exerciseName, rowIndex) {
+    if (!confirm('¿Seguro que quieres borrar este registro?')) {
+        return;
+    }
+    
+    let deletedCount = 0;
+    let targetCount = rowIndex;
+    
+    // Buscar y eliminar el registro específico
+    Object.keys(savedWorkouts).forEach(day => {
+        if (savedWorkouts[day].history) {
+            savedWorkouts[day].history.forEach((workout, workoutIndex) => {
+                workout.exercises.forEach((ex, exIndex) => {
+                    if (ex.muscle === muscle && ex.name === exerciseName) {
+                        ex.sets.forEach((set, setIndex) => {
+                            const weight = parseFloat(set.weight) || 0;
+                            const reps = parseFloat(set.reps) || 0;
+                            
+                            if (weight > 0 && reps > 0) {
+                                if (deletedCount === targetCount) {
+                                    // Esta es la fila que queremos eliminar
+                                    set.weight = '';
+                                    set.reps = '';
+                                    deletedCount++;
+                                } else if (deletedCount < targetCount) {
+                                    deletedCount++;
+                                }
+                            }
+                        });
+                        
+                        // ✅ NUEVO: Verificar si todos los sets están vacíos
+                        const allEmpty = ex.sets.every(set => !set.weight && !set.reps);
+                        if (allEmpty) {
+                            // Eliminar el ejercicio del workout
+                            workout.exercises.splice(exIndex, 1);
+                        }
+                    }
+                });
+                
+                // ✅ NUEVO: Si el workout no tiene ejercicios, eliminarlo
+                if (workout.exercises.length === 0) {
+                    savedWorkouts[day].history.splice(workoutIndex, 1);
+                }
+            });
+        }
+    });
+    
+    saveData();
+    renderExerciseHistory(muscle);
+}
+
+function goToExercisePerformance(muscle, exerciseName, fromDay) {
+    // Guardar contexto de navegación
+    navigationContext = {
+        day: fromDay,
+        muscle: muscle,
+        exercise: exerciseName
+    };
+    
+    // Cambiar a la pestaña de Rendimiento
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    
+    document.getElementById('performance').classList.add('active');
+    document.querySelectorAll('.tab')[2].classList.add('active');
+    
+    // Seleccionar el músculo correcto
+    selectedMuscle = muscle;
+    
+    // Actualizar botones de músculo
+    document.querySelectorAll('.muscle-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.textContent.toLowerCase().includes(muscle)) {
+            btn.classList.add('active');
+        }
+    });
+    
+    // Renderizar el historial directamente
+    renderExerciseHistory(muscle);
+    
+    // Hacer scroll al ejercicio específico
+    setTimeout(() => {
+        const exerciseCards = document.querySelectorAll('.exercise-card-title');
+        exerciseCards.forEach(card => {
+            // Extraer nombre sin emojis
+            const cleanName = card.textContent.replace(/🔙\s*/, '').trim();
+            if (cleanName === exerciseName) {
+                // Hacer scroll al ejercicio
+                card.closest('.exercise-card').scrollIntoView({ 
+                    behavior: 'auto', 
+                    block: 'center' 
+                });
+                
+                // Resaltar el ejercicio
+                const exerciseCard = card.closest('.exercise-card');
+                exerciseCard.style.border = '3px solid #667eea';
+                exerciseCard.style.boxShadow = '0 0 20px rgba(102, 126, 234, 0.5)';
+                exerciseCard.style.transition = 'all 0.3s ease';
+                
+                // Quitar el resaltado después de 3 segundos
+                setTimeout(() => {
+                    exerciseCard.style.border = '2px solid #e0e0e0';
+                    exerciseCard.style.boxShadow = 'none';
+                }, 3000);
+            }
+        });
+    }, 200); // Aumentado a 800ms para asegurar scroll
+}
+
+function goToExerciseRoutine(muscle, exerciseName) {
+    // Solo volver si venimos desde Rutina
+    if (!navigationContext) {
+        return; // No hacer nada si no hay contexto
+    }
+    
+    // Verificar que coincida el ejercicio y músculo
+    if (navigationContext.muscle !== muscle || navigationContext.exercise !== exerciseName) {
+        return; // No hacer nada si no es el mismo ejercicio
+    }
+    
+    const targetDay = navigationContext.day;
+    
+    // Verificar que el día tenga el ejercicio
+    if (!routine[targetDay] || !routine[targetDay].some(ex => ex.name === exerciseName && ex.muscle === muscle)) {
+        navigationContext = null;
+        return;
+    }
+    
+    // Cambiar a la pestaña de Rutina
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    
+    document.getElementById('routine').classList.add('active');
+    document.querySelectorAll('.tab')[1].classList.add('active');
+    
+    // Seleccionar el día y el filtro de músculo
+    selectedDay = targetDay;
+    selectedMuscleFilter = muscle;
+    
+    // Renderizar la rutina
+    renderRoutine();
+    
+    // Hacer scroll al ejercicio específico
+    setTimeout(() => {
+        const exerciseNames = document.querySelectorAll('.routine-exercise-name');
+        exerciseNames.forEach(nameElement => {
+            const cleanName = nameElement.textContent.replace('📊 ', '');
+            if (cleanName === exerciseName) {
+                nameElement.closest('.routine-exercise').scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'center' 
+                });
+                
+                const exerciseCard = nameElement.closest('.routine-exercise');
+                exerciseCard.style.border = '3px solid #10b981';
+                exerciseCard.style.boxShadow = '0 0 20px rgba(16, 185, 129, 0.5)';
+                exerciseCard.style.transition = 'all 0.3s ease';
+                
+                setTimeout(() => {
+                    exerciseCard.style.border = 'none';
+                    exerciseCard.style.borderLeft = '4px solid #764ba2';
+                    exerciseCard.style.boxShadow = 'none';
+                }, 3000);
+            }
+        });
+    }, 300);
+    
+    // Limpiar contexto después de usarlo
+    navigationContext = null;
+}
+// Funciones del cronómetro
+function setTimer(seconds) {
+    timerSeconds = seconds;
+    updateTimerDisplay();
+    if (timerRunning) {
+        pauseTimer();
+    }
+}
+
+function updateTimerDisplay() {
+    const minutes = Math.floor(timerSeconds / 60);
+    const seconds = timerSeconds % 60;
+    document.getElementById('timerDisplay').textContent = 
+        `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+function startTimer() {
+    if (timerRunning) return;
+    
+    timerRunning = true;
+    timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerDisplay();
+        } else {
+            pauseTimer();
+            // Sonido de alerta (opcional)
+            alert('⏰ ¡Tiempo terminado!');
+        }
+    }, 1000);
+}
+
+function pauseTimer() {
+    timerRunning = false;
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+}
+
+function resetTimer() {
+    pauseTimer();
+    timerSeconds = 0;
+    updateTimerDisplay();
+}
+
+        loadData();
+        renderExercises();
+    </script>
+</body>
+</html>
